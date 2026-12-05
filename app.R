@@ -42,6 +42,7 @@ output$table <- renderTable({
 }  
 
 shinyApp(ui, server)
+# !!! to run the shiny app, run command above!!!
   
 
 
