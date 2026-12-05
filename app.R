@@ -19,6 +19,8 @@ ui<- fluidPage(
     including marketing channels, audience types, spending,
     impressions, clicks, conversions, and conversion rates."),
   
+  sliderInput("slider", "Campaign ID", value = 1, min = 1, max = 120),
+  
   selectInput("variable","select a variable",
               choices = c("Spend", "Impressions",
                           "Clicks", "Conversions",
