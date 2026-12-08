@@ -21,15 +21,17 @@ ui<- fluidPage(
     including marketing channels, audience types, spending,
     impressions, clicks, conversions, and conversion rates."),
   
-  sliderInput("slider", "amount of Campaign IDs to display", value = 1, min = 1, max = 120),
+  sliderInput("slider", "Choose what single Campaign ID to display", value = 1, min = 1, max = 120),
+  tableOutput("table"),
   
-  selectInput("variable","select y-axis variable for box plot and summary",
+  selectInput("variable","Select y-axis variable for box plot and summary statistics",
               choices = c("Spend", "Impressions",
                           "Clicks", "Conversions",
                           "Conversion_Rate")),
   
+  h3("Summary Statistics for variable"),
   verbatimTextOutput("summary"),
-  tableOutput("table"),
+  
   plotOutput("boxplot"),
   plotOutput("barplot")
   
@@ -43,9 +45,9 @@ server <- function(input,output,session){
     summary(marketing[[input$variable]])
     })
 
-#displays rows up to chosen Campaign ID
+#displays the single chosen Campaign ID
 output$table <- renderTable({
-  marketing[1:input$slider, ]
+  marketing[input$slider, ]
 })
 
 
@@ -59,6 +61,10 @@ output$barplot <- renderPlot({
       y = "Spend"
     )
 })
+#Finding 1: The email marketing channel spent the most amount of money because
+#this marketing channel had the largest bar in amount spent when compared to the
+#other bars
+
 
 #generates a box plot of selected variable by channel
 output$boxplot <- renderPlot({
@@ -70,6 +76,14 @@ output$boxplot <- renderPlot({
       y = input$variable
     )
 })
+#Finding 2: The social marketing channel had the highest mean conversion rate 
+#because the social box plot had the highest mean line compared to the other box
+#plots
+
+#Business Recommendation: This business should spend more money on their social
+#marketing channels because this marketing channel generates the most
+#conversions for the amount spent; this is the decision that would drive the
+#highest amount of revenue for the least investment.
 
 }  
 
