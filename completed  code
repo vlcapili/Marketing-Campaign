@@ -1,0 +1,125 @@
+# MAKING SHINY APP
+
+# Install packages if needed
+# install.packages("shiny")
+# install.packages("ggplot2")
+
+library(shiny)
+library(ggplot2)
+
+# Importing dataset
+marketing <- read.csv("Group4_Marketing_Campaigns.csv")
+
+# Basic data preparation
+str(marketing)
+colSums(is.na(marketing))
+sum(duplicated(marketing))
+
+# Calculate marketing channel performance
+channel_summary <- aggregate(
+  cbind(Spend, Conversions) ~ Channel,
+  data = marketing,
+  FUN = sum
+)
+
+channel_summary$Cost_Per_Conversion <- round(
+  channel_summary$Spend / channel_summary$Conversions, 2
+)
+
+
+# - USER INTERFACE -
+
+ui <- fluidPage(
+  titlePanel("Marketing Campaign Analysis"),
+  
+  h3("Business Question"),
+  p("Which marketing channels generate the most conversions
+    for the money spent?"),
+  
+  h3("Dataset Description"),
+  p("This dataset contains marketing campaign information,
+    including marketing channels, audience types, spending,
+    impressions, clicks, conversions, and conversion rates."),
+  
+  sliderInput("slider", "Choose a Campaign ID to display",
+              value = 1, min = 1, max = 120),
+  
+  tableOutput("table"),
+  
+  selectInput("variable",
+              "Select y-axis variable for box plot and summary statistics",
+              choices = c("Spend", "Impressions",
+                          "Clicks", "Conversions",
+                          "Conversion_Rate")),
+  
+  h3("Summary Statistics for Variable"),
+  verbatimTextOutput("summary"),
+  
+  plotOutput("boxplot"),
+  plotOutput("barplot"),
+  
+  h3("Marketing Channel Performance"),
+  tableOutput("performance"),
+  
+  h3("Key Findings"),
+  
+  p("Email marketing had the highest total spending."),
+  
+  p("Social marketing had the lowest cost per conversion,
+    making it the most cost-efficient marketing channel."),
+  
+  h3("Business Recommendation"),
+  
+  p("The business should consider allocating more of its
+    marketing budget toward social marketing to improve
+    cost efficiency.")
+)
+
+
+# - SERVER -
+
+server <- function(input, output, session) {
+  
+  # Summary statistics
+  output$summary <- renderPrint({
+    summary(marketing[[input$variable]])
+  })
+  
+  # Displays selected campaign
+  output$table <- renderTable({
+    marketing[input$slider, ]
+  })
+  
+  # Marketing channel performance table
+  output$performance <- renderTable({
+    channel_summary
+  })
+  
+  # Bar plot
+  output$barplot <- renderPlot({
+    ggplot(marketing, aes(x = Channel, y = Spend,
+                          fill = Channel)) +
+      geom_col() +
+      labs(
+        title = "Total Spend by Marketing Channel",
+        x = "Marketing Channel",
+        y = "Spend"
+      )
+  })
+  
+  # Interactive box plot
+  output$boxplot <- renderPlot({
+    ggplot(marketing, aes(x = Channel,
+                          y = .data[[input$variable]],
+                          fill = Channel)) +
+      geom_boxplot() +
+      labs(
+        title = paste("Distribution of", input$variable,
+                      "by Marketing Channel"),
+        x = "Marketing Channel",
+        y = input$variable
+      )
+  })
+}
+
+shinyApp(ui, server)
